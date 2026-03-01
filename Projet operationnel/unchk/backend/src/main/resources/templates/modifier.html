@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Modifier la Tâche — UNCHK</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:#f4f6f9; --surface:#ffffff; --navy:#1e2d4d; --navy2:#2c3e6b;
+            --indigo:#4361ee; --indigo2:#3a53d4; --slate:#64748b; --slate2:#94a3b8;
+            --border:#e2e8f0; --border2:#cbd5e1; --emerald:#10b981;
+            --text:#0f172a; --text2:#334155;
+            --radius:12px; --shadow:0 1px 3px rgba(0,0,0,0.06),0 4px 16px rgba(0,0,0,0.06);
+        }
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+        body{background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh;font-size:14px;}
+
+        .layout{display:flex;min-height:100vh}
+        .sidebar{width:240px;flex-shrink:0;background:var(--navy);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:50}
+        .sidebar-logo{padding:28px 24px 24px;border-bottom:1px solid rgba(255,255,255,0.08)}
+        .sidebar-logo h1{font-family:'Fraunces',serif;font-size:1.3rem;font-weight:700;color:#fff;letter-spacing:-0.3px}
+        .sidebar-logo p{font-size:10px;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:1.5px;margin-top:3px}
+        .sidebar-nav{padding:20px 12px;flex:1}
+        .nav-section-label{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:rgba(255,255,255,0.3);padding:0 12px;margin-bottom:8px}
+        .nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:rgba(255,255,255,0.6);font-size:13.5px;font-weight:500;text-decoration:none;transition:all .15s;margin-bottom:2px}
+        .nav-item:hover{background:rgba(255,255,255,0.07);color:#fff}
+        .nav-item.active{background:var(--indigo);color:#fff;box-shadow:0 4px 12px rgba(67,97,238,0.4)}
+        .sidebar-footer{padding:16px 24px;border-top:1px solid rgba(255,255,255,0.08);font-size:11px;color:rgba(255,255,255,0.25)}
+
+        .main{margin-left:240px;flex:1;display:flex;flex-direction:column}
+        .topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 32px;height:64px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:40}
+        .topbar-left h2{font-family:'Fraunces',serif;font-size:1.1rem;font-weight:700;color:var(--text);letter-spacing:-0.3px}
+        .topbar-left p{font-size:12px;color:var(--slate);margin-top:1px}
+        .btn-back{padding:8px 18px;border-radius:8px;border:1px solid var(--border2);background:transparent;color:var(--slate);font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:500;text-decoration:none;transition:all .2s}
+        .btn-back:hover{border-color:var(--indigo);color:var(--indigo);background:#eff6ff}
+
+        .content{padding:32px;flex:1;display:flex;justify-content:center}
+        .form-wrap{width:100%;max-width:580px}
+
+        .breadcrumb{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--slate);margin-bottom:24px}
+        .breadcrumb a{color:var(--indigo);text-decoration:none}
+        .breadcrumb a:hover{text-decoration:underline}
+        .breadcrumb span{color:var(--slate2)}
+
+        .form-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+        .form-card-header{padding:24px 28px;border-bottom:1px solid var(--border)}
+        .form-card-header h3{font-family:'Fraunces',serif;font-size:1.15rem;font-weight:700;color:var(--text);letter-spacing:-0.2px}
+        .form-card-header p{font-size:12.5px;color:var(--slate);margin-top:4px}
+        .form-card-body{padding:28px}
+
+        .form-row{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+        .form-group{margin-bottom:18px}
+        .form-group:last-of-type{margin-bottom:0}
+        label{display:block;font-size:12px;font-weight:700;color:var(--text2);margin-bottom:7px;letter-spacing:0.2px}
+        .required{color:var(--indigo);margin-left:2px}
+        input,select,textarea{
+            width:100%;padding:10px 14px;
+            border:1.5px solid var(--border2);border-radius:8px;
+            font-family:'Plus Jakarta Sans',sans-serif;font-size:13.5px;color:var(--text);
+            background:var(--bg);transition:all .2s;
+        }
+        input:focus,select:focus,textarea:focus{outline:none;border-color:var(--indigo);background:white;box-shadow:0 0 0 3px rgba(67,97,238,0.1)}
+        input::placeholder,textarea::placeholder{color:var(--slate2)}
+        select option{background:white}
+        textarea{resize:vertical;min-height:88px}
+
+        .form-card-footer{padding:20px 28px;border-top:1px solid var(--border);background:#fafbfc;border-radius:0 0 var(--radius) var(--radius);display:flex;justify-content:flex-end;gap:10px}
+        .btn-cancel{padding:9px 20px;border-radius:8px;border:1.5px solid var(--border2);background:white;color:var(--slate);font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:600;text-decoration:none;transition:all .2s}
+        .btn-cancel:hover{border-color:var(--slate);color:var(--text)}
+        .btn-save{padding:9px 24px;border-radius:8px;border:none;background:var(--indigo);color:white;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(67,97,238,0.35);transition:all .2s}
+        .btn-save:hover{background:var(--indigo2);transform:translateY(-1px);box-shadow:0 4px 14px rgba(67,97,238,0.4)}
+
+        /* ── BOITE DE DIALOGUE ── */
+        .modal-overlay{
+            position:fixed;inset:0;z-index:999;
+            background:rgba(15,23,42,0.6);
+            backdrop-filter:blur(6px);
+            display:flex;align-items:center;justify-content:center;padding:20px;
+            animation:fadeIn .2s ease;
+        }
+        .modal{
+            background:var(--surface);border-radius:16px;
+            padding:0;max-width:420px;width:100%;
+            box-shadow:0 24px 64px rgba(0,0,0,0.18);
+            overflow:hidden;
+            animation:slideUp .35s cubic-bezier(0.34,1.56,0.64,1);
+        }
+        .modal-top{
+            background:linear-gradient(135deg,var(--navy),var(--navy2));
+            padding:36px 36px 28px;text-align:center;
+        }
+        .modal-icon{
+            width:64px;height:64px;border-radius:50%;
+            background:rgba(255,255,255,0.12);
+            display:flex;align-items:center;justify-content:center;
+            font-size:28px;margin:0 auto 16px;
+            animation:bounceIn .5s ease;
+            border:2px solid rgba(255,255,255,0.2);
+        }
+        .modal-title{font-family:'Fraunces',serif;font-size:1.3rem;font-weight:700;color:#fff;letter-spacing:-0.3px}
+        .modal-subtitle{font-size:13px;color:rgba(255,255,255,0.6);margin-top:6px}
+        .modal-body{padding:24px 32px}
+        .modal-msg{font-size:13.5px;color:var(--slate);line-height:1.65;margin-bottom:12px}
+        .modal-timer{font-size:12px;color:var(--slate2);margin-bottom:18px}
+        .modal-timer span{font-weight:700;color:var(--indigo)}
+        .progress-track{background:var(--bg);border-radius:99px;height:4px;margin-bottom:22px;overflow:hidden}
+        .progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--indigo),var(--emerald));animation:shrink 4s linear forwards;width:100%}
+        .modal-btn{
+            width:100%;padding:12px;border-radius:9px;border:none;
+            background:var(--indigo);color:white;
+            font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:700;
+            cursor:pointer;box-shadow:0 2px 8px rgba(67,97,238,0.35);transition:all .2s;
+        }
+        .modal-btn:hover{background:var(--indigo2);transform:translateY(-1px)}
+
+        @keyframes fadeIn  {from{opacity:0}to{opacity:1}}
+        @keyframes slideUp {from{transform:translateY(40px) scale(0.96);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+        @keyframes bounceIn{0%{transform:scale(0.3)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+        @keyframes shrink  {from{width:100%}to{width:0%}}
+
+        footer{padding:16px 32px;border-top:1px solid var(--border);font-size:11.5px;color:var(--slate2);background:var(--surface)}
+
+        @media(max-width:900px){.sidebar{display:none}.main{margin-left:0}.content{padding:20px 16px}}
+    </style>
+</head>
+<body>
+
+<!-- BOITE DE DIALOGUE -->
+<div class="modal-overlay" id="dlg" th:if="${param.succes}" onclick="if(event.target===this)go()">
+    <div class="modal">
+        <div class="modal-top">
+            <div class="modal-icon">✔</div>
+            <h3 class="modal-title">Modifications enregistrées</h3>
+            <p class="modal-subtitle">La tâche a été mise à jour avec succès</p>
+        </div>
+        <div class="modal-body">
+            <p class="modal-msg">Toutes les modifications ont bien été sauvegardées en base de données.</p>
+            <p class="modal-timer">Redirection automatique dans <span id="cpt">4</span> secondes...</p>
+            <div class="progress-track"><div class="progress-fill"></div></div>
+            <button class="modal-btn" onclick="go()">Retour au tableau de bord</button>
+        </div>
+    </div>
+</div>
+
+<div class="layout">
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <h1>GestFlow</h1>
+            <p>PO / UNCHK</p>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-section-label">Application</div>
+            <a href="/taches" class="nav-item">
+                <span>▦</span> Tableau de bord
+            </a>
+            <a href="/taches/ajouter" class="nav-item">
+                <span>＋</span> Nouvelle tâche
+            </a>
+        </nav>
+        <div class="sidebar-footer">© 2026 UNCHK</div>
+    </aside>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <h2>Modifier la tâche</h2>
+                <p>Mise à jour des informations</p>
+            </div>
+            <a href="/taches" class="btn-back">← Retour</a>
+        </div>
+
+        <div class="content">
+            <div class="form-wrap">
+
+                <div class="breadcrumb">
+                    <a href="/taches">Tableau de bord</a>
+                    <span>›</span>
+                    <span>Modifier la tâche</span>
+                </div>
+
+                <div class="form-card">
+                    <div class="form-card-header">
+                        <h3>Informations de la tâche</h3>
+                        <p>Modifiez les champs ci-dessous puis sauvegardez vos modifications</p>
+                    </div>
+                    <div class="form-card-body">
+                        <form th:action="@{/taches/modifier/{id}(id=${tache.id})}" method="post" id="editForm">
+                            <div class="form-group">
+                                <label>Titre <span class="required">*</span></label>
+                                <input type="text" name="titre" th:value="${tache.titre}" placeholder="Titre de la tâche" required/>
+                            </div>
+                            <div class="form-group">
+                                <label>Description</label>
+                                <textarea name="description" placeholder="Description optionnelle" th:text="${tache.description}"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Statut</label>
+                                <select name="statut">
+                                    <option value="EN_COURS" th:selected="${tache.statut.name()=='EN_COURS'}">⏳ En cours</option>
+                                    <option value="TERMINE"  th:selected="${tache.statut.name()=='TERMINE'}">✅ Terminé</option>
+                                </select>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="form-card-footer">
+                        <a href="/taches" class="btn-cancel">Annuler</a>
+                        <button type="submit" form="editForm" class="btn-save">Sauvegarder les modifications</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>© 2026 UNCHK GestFlow — Développé avec Spring Boot &amp; Thymeleaf</footer>
+    </div>
+</div>
+
+<script>
+    var t,iv,c=4;
+    function go(){clearTimeout(t);clearInterval(iv);window.location.href='/taches';}
+    window.addEventListener('DOMContentLoaded',function(){
+        if(!document.getElementById('dlg'))return;
+        var s=document.getElementById('cpt');
+        iv=setInterval(function(){c--;if(s)s.textContent=c;if(c<=0)clearInterval(iv);},1000);
+        t=setTimeout(go,4000);
+    });
+</script>
+</body>
+</html>

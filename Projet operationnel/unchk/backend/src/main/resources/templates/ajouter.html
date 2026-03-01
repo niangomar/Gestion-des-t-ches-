@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Nouvelle Tâche — GestFlow</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root{--bg:#f4f6f9;--surface:#fff;--navy:#1e2d4d;--navy2:#2c3e6b;--indigo:#4361ee;--indigo2:#3a53d4;--slate:#64748b;--slate2:#94a3b8;--border:#e2e8f0;--border2:#cbd5e1;--text:#0f172a;--text2:#334155;--radius:12px;--shadow:0 1px 3px rgba(0,0,0,0.06),0 4px 16px rgba(0,0,0,0.06)}
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+        body{background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh;font-size:14px}
+        .layout{display:flex;min-height:100vh}
+        .sidebar{width:240px;flex-shrink:0;background:var(--navy);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:50}
+        .sidebar-logo{padding:28px 24px 24px;border-bottom:1px solid rgba(255,255,255,0.08)}
+        .sidebar-logo h1{font-family:'Fraunces',serif;font-size:1.3rem;font-weight:700;color:#fff}
+        .sidebar-logo p{font-size:10px;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:1.5px;margin-top:3px}
+        .sidebar-nav{padding:20px 12px;flex:1}
+        .nav-label{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:rgba(255,255,255,0.3);padding:0 12px;margin-bottom:8px}
+        .nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:rgba(255,255,255,0.6);font-size:13.5px;font-weight:500;text-decoration:none;transition:all .15s;margin-bottom:2px}
+        .nav-item:hover{background:rgba(255,255,255,0.07);color:#fff}
+        .nav-item.active{background:var(--indigo);color:#fff;box-shadow:0 4px 12px rgba(67,97,238,0.4)}
+        .sidebar-footer{padding:16px 24px;border-top:1px solid rgba(255,255,255,0.08);font-size:11px;color:rgba(255,255,255,0.25)}
+        .main{margin-left:240px;flex:1;display:flex;flex-direction:column}
+        .topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 32px;height:64px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:40}
+        .topbar-left h2{font-family:'Fraunces',serif;font-size:1.1rem;font-weight:700;color:var(--text);letter-spacing:-0.3px}
+        .topbar-left p{font-size:12px;color:var(--slate);margin-top:1px}
+        .btn-back{padding:8px 18px;border-radius:8px;border:1px solid var(--border2);background:transparent;color:var(--slate);font-size:13px;font-weight:500;text-decoration:none;transition:all .2s}
+        .btn-back:hover{border-color:var(--indigo);color:var(--indigo);background:#eff6ff}
+        .content{padding:32px;flex:1;display:flex;justify-content:center}
+        .form-wrap{width:100%;max-width:580px}
+        .breadcrumb{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--slate);margin-bottom:24px}
+        .breadcrumb a{color:var(--indigo);text-decoration:none}
+        .breadcrumb span{color:var(--slate2)}
+        .form-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+        .form-card-header{padding:24px 28px;border-bottom:1px solid var(--border)}
+        .form-card-header h3{font-family:'Fraunces',serif;font-size:1.15rem;font-weight:700;color:var(--text)}
+        .form-card-header p{font-size:12.5px;color:var(--slate);margin-top:4px}
+        .form-card-body{padding:28px 28px 0}
+        .form-group{margin-bottom:18px}
+        label{display:block;font-size:12px;font-weight:700;color:var(--text2);margin-bottom:7px}
+        .req{color:var(--indigo);margin-left:2px}
+        input,textarea{width:100%;padding:10px 14px;border:1.5px solid var(--border2);border-radius:8px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13.5px;color:var(--text);background:var(--bg);transition:all .2s}
+        input:focus,textarea:focus{outline:none;border-color:var(--indigo);background:white;box-shadow:0 0 0 3px rgba(67,97,238,0.1)}
+        input::placeholder,textarea::placeholder{color:var(--slate2)}
+        textarea{resize:vertical;min-height:88px}
+        .form-actions{padding:20px 28px;border-top:1px solid var(--border);background:#fafbfc;border-radius:0 0 var(--radius) var(--radius);display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+        .btn-cancel{padding:9px 20px;border-radius:8px;border:1.5px solid var(--border2);background:white;color:var(--slate);font-size:13px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;transition:all .2s}
+        .btn-cancel:hover{border-color:var(--slate);color:var(--text)}
+        .btn-create{padding:9px 24px;border-radius:8px;border:none;background:var(--indigo);color:white;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(67,97,238,0.35);transition:all .2s}
+        .btn-create:hover{background:var(--indigo2);transform:translateY(-1px)}
+        footer{padding:16px 32px;border-top:1px solid var(--border);font-size:11.5px;color:var(--slate2);background:var(--surface)}
+        @media(max-width:900px){.sidebar{display:none}.main{margin-left:0}}
+    </style>
+</head>
+<body>
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <h1>GestFlow</h1>
+            <p>PO / UNCHK</p>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-label">Application</div>
+            <a href="/taches" class="nav-item"><span>▦</span> Tableau de bord</a>
+            <a href="/taches/ajouter" class="nav-item active"><span>＋</span> Nouvelle tâche</a>
+        </nav>
+        <div class="sidebar-footer">© 2026 UNCHK</div>
+    </aside>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <h2>Nouvelle tâche</h2>
+                <p>Créer une nouvelle tâche</p>
+            </div>
+            <a href="/taches" class="btn-back">← Retour</a>
+        </div>
+
+        <div class="content">
+            <div class="form-wrap">
+
+                <div class="breadcrumb">
+                    <a href="/taches">Tableau de bord</a>
+                    <span>›</span>
+                    <span>Nouvelle tâche</span>
+                </div>
+
+                <div class="form-card">
+                    <div class="form-card-header">
+                        <h3>Créer une tâche</h3>
+                        <p>Remplissez les informations pour ajouter une nouvelle tâche</p>
+                    </div>
+
+                    <!--
+                        CORRECTION : le <form> englobe TOUT, y compris les boutons
+                        Annuler et Créer sont DANS le form → les données sont bien envoyées
+                    -->
+                    <form th:action="@{/taches/ajouter}" method="post">
+
+                        <div class="form-card-body">
+                            <div class="form-group">
+                                <label>Titre <span class="req">*</span></label>
+                                <input type="text"
+                                       name="titre"
+                                       placeholder="Titre de la tâche"
+                                       required
+                                       autofocus/>
+                            </div>
+                            <div class="form-group">
+                                <label>Description</label>
+                                <textarea name="description"
+                                          placeholder="Description optionnelle"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Boutons DANS le form → submit fonctionne correctement -->
+                        <div class="form-actions">
+                            <a href="/taches" class="btn-cancel">Annuler</a>
+                            <button type="submit" class="btn-create">Créer la tâche</button>
+                        </div>
+
+                    </form>
+                </div>
+
+            </div>
+        </div>
+
+        <footer>© 2026 UNCHK GestFlow — Développé avec Spring Boot &amp; Thymeleaf</footer>
+    </div>
+</div>
+</body>
+</html>

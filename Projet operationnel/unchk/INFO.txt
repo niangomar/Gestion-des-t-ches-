@@ -1,0 +1,11 @@
+============================================================
+INFORMATIONS DE L'ÉTUDIANT
+============================================================
+Prénom  : [VOTRE PRENOM]
+Nom     : [VOTRE NOM]
+Email   : [VOTRE EMAIL]
+Tél     : [VOTRE NUMERO DE TELEPHONE]
+
+Formation : UFC / UNCHK - Formation Continue
+Sujet     : Mini Projet - Gestion de Tâches (To-Do List)
+============================================================
